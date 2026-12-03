@@ -1,4 +1,6 @@
-# asset-render
+# <img src="docs/logo.svg" alt="" width="28" height="28"> asset-render
+
+English | [Bahasa Indonesia](README.id.md)
 
 Render HTML as exact-size PNGs. Assemble still images into H.264 MP4s.
 
@@ -12,8 +14,6 @@ bash bin/render-video.sh --images out/slides --out out/reel.mp4 --seconds 2.5
 ![Example output](docs/preview.png)
 
 Requirements: Node.js 18+, Google Chrome or Chromium, ffmpeg and ffprobe.
-
-Panduan Bahasa Indonesia: [docs/id/panduan.md](docs/id/panduan.md)
 
 ## Why this exists
 
@@ -32,6 +32,20 @@ node bin/render-asset.mjs examples/poster.html out/poster.png
 ```
 
 If Chrome is not in a standard location, set `CHROME_BIN` or pass `--chrome`.
+
+In a container or CI runner without a desktop session, set `CHROME_NO_SANDBOX=1`. Check the security note under Limits before using it on a shared machine.
+
+## Try the full demo
+
+```bash
+bash examples/demo/demo.sh
+```
+
+It renders three vertical slides and assembles them into `out/demo/reel.mp4`. Takes about 10 seconds.
+
+## Use it from an agent
+
+Copy the prompt in [examples/agent-prompt.md](examples/agent-prompt.md) into any model that can run shell commands. It works without tool-specific plugins.
 
 ## render-asset
 

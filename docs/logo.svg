@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="asset-render">
+  <style>
+    .ink-stroke { stroke: #1F2933; fill: none; }
+    .ink-fill { fill: #1F2933; }
+    .accent { fill: #007F8B; }
+    @media (prefers-color-scheme: dark) {
+      .ink-stroke { stroke: #E6EDF3; }
+      .ink-fill { fill: #E6EDF3; }
+    }
+  </style>
+
+  <g class="ink-stroke" stroke-width="2" stroke-linecap="square">
+    <path d="M1 6 V1 H6" />
+    <path d="M18 1 H23 V6" />
+    <path d="M23 18 V23 H18" />
+    <path d="M6 23 H1 V18" />
+  </g>
+
+  <rect class="ink-fill" x="5" y="8" width="4" height="8" />
+  <rect class="ink-fill" x="10" y="8" width="4" height="8" />
+  <rect class="accent" x="15" y="8" width="4" height="8" />
+</svg>

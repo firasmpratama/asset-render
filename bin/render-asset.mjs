@@ -157,6 +157,10 @@ function main() {
     flags.unshift(`--default-background-color=${options.background.replace("#", "")}`);
   }
 
+  if (process.env.CHROME_NO_SANDBOX === "1") {
+    flags.unshift("--no-sandbox");
+  }
+
   try {
     execFileSync(chrome, flags, { stdio: ["ignore", "ignore", "pipe"] });
   } catch (error) {

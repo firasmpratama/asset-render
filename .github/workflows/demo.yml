@@ -1,0 +1,41 @@
+name: demo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check dependencies
+        run: |
+          google-chrome --version
+          ffmpeg -version | head -1
+
+      - name: Run the end-to-end demo
+        env:
+          CHROME_NO_SANDBOX: "1"
+        run: bash examples/demo/demo.sh
+
+      - name: Verify output files
+        run: |
+          test -s out/demo/slides/01.png
+          test -s out/demo/slides/02.png
+          test -s out/demo/slides/03.png
+          test -s out/demo/reel.mp4
+          ffprobe -v error -select_streams v:0 \
+            -show_entries stream=codec_name,width,height \
+            -of default=nw=1 out/demo/reel.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-output
+          path: out/demo
