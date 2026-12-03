@@ -2,6 +2,10 @@
 
 Small command-line tools that turn HTML into images and image folders into video. Built for agents and models that need to produce real asset files without Canva, Figma, or a paid API.
 
+![Example render](docs/preview.png)
+
+Bahasa Indonesia: [docs/id/panduan.md](docs/id/panduan.md)
+
 No npm dependencies. No install step. Uses tools that already exist on the machine.
 
 ## Requirements
