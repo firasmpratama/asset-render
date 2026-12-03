@@ -62,6 +62,8 @@ bash bin/render-video.sh --images out/slides --out out/reel.mp4 --seconds 2.5 \
 
 ## Why this design
 
+![Architecture](docs/diagrams/architecture.png)
+
 **Text is rendered by the browser, never by an image generator.** Image models misspell text. HTML and CSS put the text exactly where you want it, with the font you chose.
 
 **Video is built by ffmpeg, not by an AI model.** ffmpeg is deterministic: the same input produces the same output, at an exact duration and frame rate.

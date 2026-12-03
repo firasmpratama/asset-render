@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Alur media-tools</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1600px; height: 1000px; }
+    body {
+      background: #f7f6f2;
+      color: #17212b;
+      font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+      padding: 56px 64px;
+    }
+    .page { height: 100%; display: flex; flex-direction: column; }
+    .kicker {
+      font-size: 19px; letter-spacing: 0.18em; text-transform: uppercase;
+      color: #c9812f; font-weight: 700;
+    }
+    h1 { font-size: 52px; letter-spacing: -0.02em; margin-top: 8px; }
+    .sub { font-size: 21px; color: #5b6b7c; margin-top: 10px; }
+
+    .lane { margin-top: 42px; }
+    .lane-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 16px; }
+    .lane-head .badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 34px; height: 34px; border-radius: 50%;
+      background: #17212b; color: #f7f6f2; font-size: 17px; font-weight: 700;
+    }
+    .lane-head h2 { font-size: 26px; }
+    .lane-head .note { font-size: 17px; color: #5b6b7c; }
+
+    .steps { display: flex; align-items: stretch; }
+    .step {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid #d9d5cc;
+      border-radius: 14px;
+      padding: 18px 20px;
+      min-height: 148px;
+      display: flex;
+      flex-direction: column;
+    }
+    .step .n {
+      font-size: 13px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #c9812f;
+    }
+    .step .t { font-size: 20px; font-weight: 700; margin-top: 8px; line-height: 1.2; }
+    .step .d { font-size: 15px; color: #5b6b7c; margin-top: 8px; line-height: 1.35; }
+    .step.check { border-color: #c9812f; background: #fdf7ee; }
+    .arrow {
+      flex: 0 0 40px; display: flex; align-items: center; justify-content: center;
+      font-size: 28px; color: #c9812f;
+    }
+
+    footer {
+      margin-top: auto; border-top: 1px solid #d9d5cc; padding-top: 20px;
+      font-size: 17px; color: #5b6b7c;
+    }
+    footer strong { color: #17212b; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <p class="kicker">media-tools</p>
+      <h1>Alur kerja</h1>
+      <p class="sub">Setiap langkah punya pemeriksaan. Gagal di tengah berarti berhenti, bukan file setengah jadi.</p>
+    </header>
+
+    <section class="lane">
+      <div class="lane-head">
+        <span class="badge">1</span>
+        <h2>Gambar</h2>
+        <span class="note">HTML menjadi PNG</span>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <span class="n">Langkah 1</span>
+          <p class="t">Tulis HTML</p>
+          <p class="d">Ukuran CSS sama dengan ukuran output</p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step">
+          <span class="n">Langkah 2</span>
+          <p class="t">render-asset</p>
+          <p class="d">Kirim width, height, scale</p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step">
+          <span class="n">Langkah 3</span>
+          <p class="t">Chrome screenshot</p>
+          <p class="d">Mode headless, tanpa jendela</p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step check">
+          <span class="n">Pemeriksaan</span>
+          <p class="t">Baca header PNG</p>
+          <p class="d">Pastikan file ada dan ukurannya benar</p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step">
+          <span class="n">Hasil</span>
+          <p class="t">PNG</p>
+          <p class="d">Path dicetak ke terminal</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="lane">
+      <div class="lane-head">
+        <span class="badge">2</span>
+        <h2>Video</h2>
+        <span class="note">Folder gambar menjadi MP4</span>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <span class="n">Langkah 1</span>
+          <p class="t">Siapkan slide</p>
+          <p class="d">01.png, 02.png, 03.png</p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step">
+          <span class="n">Langkah 2</span>
+          <p class="t">Susun daftar</p>
+          <p class="d">Urut nama, durasi per gambar</p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step">
+          <span class="n">Langkah 3</span>
+          <p class="t">ffmpeg gabung</p>
+          <p class="d">Scale, pad, fps, H.264</p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step">
+          <span class="n">Langkah 4</span>
+          <p class="t">Audio dan teks</p>
+          <p class="d">Opsional, dipotong ke yang terpendek</p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step check">
+          <span class="n">Pemeriksaan</span>
+          <p class="t">ffprobe durasi</p>
+          <p class="d">Harus sesuai jumlah slide</p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step">
+          <span class="n">Hasil</span>
+          <p class="t">MP4</p>
+          <p class="d">Siap diunggah ke sosial media</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <strong>Kenapa diperiksa.</strong> Chrome dan ffmpeg bisa gagal tanpa error yang jelas.
+      Tanpa pemeriksaan, file rusak tetap dilaporkan sebagai selesai.
+    </footer>
+  </div>
+</body>
+</html>

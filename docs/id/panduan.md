@@ -23,6 +23,18 @@ Alat baris perintah untuk mengubah HTML menjadi gambar, dan folder gambar menjad
 
 Tidak ada paket npm yang perlu dipasang.
 
+## Arsitektur
+
+![Arsitektur media-tools](../diagrams/architecture.png)
+
+Dua perintah, dua mesin lokal, tanpa dependency npm. Tidak ada state tersembunyi: input berupa file, output berupa file.
+
+## Alur kerja
+
+![Alur media-tools](../diagrams/flow.png)
+
+Setiap langkah punya pemeriksaan. Kalau Chrome atau ffmpeg gagal, perintah berhenti dan tidak melaporkan file yang tidak ada.
+
 ## Render gambar
 
 ```bash
