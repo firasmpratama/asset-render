@@ -1,4 +1,4 @@
-# Panduan media-tools
+# Panduan asset-render
 
 Alat baris perintah untuk mengubah HTML menjadi gambar, dan folder gambar menjadi video. Dibuat supaya agen AI bisa menghasilkan file aset sungguhan tanpa Canva, Figma, atau API berbayar.
 
@@ -25,13 +25,13 @@ Tidak ada paket npm yang perlu dipasang.
 
 ## Arsitektur
 
-![Arsitektur media-tools](../diagrams/architecture.png)
+![Arsitektur asset-render](../diagrams/architecture.png)
 
 Dua perintah, dua mesin lokal, tanpa dependency npm. Tidak ada state tersembunyi: input berupa file, output berupa file.
 
 ## Alur kerja
 
-![Alur media-tools](../diagrams/flow.png)
+![Alur asset-render](../diagrams/flow.png)
 
 Setiap langkah punya pemeriksaan. Kalau Chrome atau ffmpeg gagal, perintah berhenti dan tidak melaporkan file yang tidak ada.
 

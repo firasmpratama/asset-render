@@ -1,4 +1,4 @@
-# Agent instructions — media-tools
+# Agent instructions — asset-render
 
 This repository provides two commands that produce real asset files. Any agent or model can use them. They are not tied to one editor or one framework.
 
