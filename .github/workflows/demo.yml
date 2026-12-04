@@ -7,7 +7,12 @@ on:
 
 jobs:
   demo:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+
     steps:
       - uses: actions/checkout@v4
 
@@ -15,27 +20,47 @@ jobs:
         with:
           node-version: 20
 
-      - name: Check dependencies
-        run: |
-          google-chrome --version
-          ffmpeg -version | head -1
+      - name: Install ffmpeg (Ubuntu)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install ffmpeg (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
+
+      - name: Check Chrome (Ubuntu)
+        if: runner.os == 'Linux'
+        run: google-chrome --version
+
+      - name: Check ffmpeg
+        run: ffmpeg -version
+
+      - name: Check documentation references
+        run: node scripts/check-docs.mjs
+
+      - name: Run the CLI selftest
+        run: node scripts/selftest.mjs
 
       - name: Run the end-to-end demo
         env:
-          CHROME_NO_SANDBOX: "1"
-        run: bash examples/demo/demo.sh
+          CHROME_NO_SANDBOX: ${{ runner.os == 'Linux' && '1' || '0' }}
+        run: node examples/demo/demo.mjs
 
       - name: Verify output files
-        run: |
-          test -s out/demo/slides/01.png
-          test -s out/demo/slides/02.png
-          test -s out/demo/slides/03.png
-          test -s out/demo/reel.mp4
-          ffprobe -v error -select_streams v:0 \
-            -show_entries stream=codec_name,width,height \
-            -of default=nw=1 out/demo/reel.mp4
+        run: >
+          node -e "const fs=require('fs');
+          const files=['out/demo/slides/01.png','out/demo/slides/02.png','out/demo/slides/03.png','out/demo/reel.mp4'];
+          for (const f of files) {
+            if (!fs.existsSync(f) || fs.statSync(f).size === 0) {
+              console.error('missing ' + f); process.exit(1);
+            }
+          }
+          console.log('all outputs present');"
+
+      - name: Show video metadata
+        run: ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height -of default=nw=1 out/demo/reel.mp4
 
       - uses: actions/upload-artifact@v4
         with:
-          name: demo-output
+          name: demo-output-${{ matrix.os }}
           path: out/demo

@@ -7,11 +7,11 @@ Ubah HTML menjadi PNG berukuran tepat. Rangkai gambar diam menjadi MP4 H.264.
 Dibuat untuk developer dan pembuat agent AI yang sudah punya layout HTML atau gambar slide, lalu butuh file jadi di disk. Chrome yang merender teksnya. ffmpeg yang mengubahnya jadi video. Tanpa dependency npm.
 
 ```bash
-node bin/render-asset.mjs examples/poster.html out/poster.png --width 1080 --height 1080
-bash bin/render-video.sh --images out/slides --out out/reel.mp4 --seconds 2.5
+node bin/render-asset.mjs examples/poster.id.html out/poster.png --width 1080 --height 1080
+node bin/render-video.mjs --images out/slides --out out/reel.mp4 --seconds 2.5
 ```
 
-![Contoh hasil](docs/preview.png)
+![Contoh hasil](docs/preview.id.png)
 
 Kebutuhan: Node.js 18+, Google Chrome atau Chromium, ffmpeg dan ffprobe.
 
@@ -28,7 +28,7 @@ Tidak ada langkah instalasi. Clone repo lalu jalankan skripnya.
 ```bash
 git clone https://github.com/firasmpratama/asset-render.git
 cd asset-render
-node bin/render-asset.mjs examples/poster.html out/poster.png
+node bin/render-asset.mjs examples/poster.id.html out/poster.png
 ```
 
 Kalau Chrome tidak ada di lokasi standar, set `CHROME_BIN` atau pakai `--chrome`.
@@ -38,7 +38,7 @@ Di container atau CI runner tanpa sesi desktop, set `CHROME_NO_SANDBOX=1`. Baca 
 ## Coba demo lengkap
 
 ```bash
-bash examples/demo/demo.sh
+node examples/demo/demo.mjs
 ```
 
 Perintah itu merender tiga slide vertikal lalu merangkainya menjadi `out/demo/reel.mp4`. Sekitar 10 detik.
@@ -67,7 +67,7 @@ Perintah mencetak ukuran piksel asli yang dibaca dari header PNG. Kalau tidak ad
 ## render-video
 
 ```
-bash bin/render-video.sh --images <folder> --out <file.mp4> [opsi]
+node bin/render-video.mjs --images <folder> --out <file.mp4> [opsi]
 ```
 
 | Opsi | Default | Arti |
@@ -96,13 +96,13 @@ Perintah memeriksa durasi akhir terhadap jumlah slide. Kalau tidak cocok, perint
 - Teks tidak pernah dibuat oleh model gambar, karena model gambar sering salah eja.
 - `render-video` tidak bisa merekam, mengedit footage nyata secara kreatif, atau membuat video AI.
 - Subtitle butuh ffmpeg dengan `libass`. Cek dengan `ffmpeg -hide_banner -filters | grep ' subtitles '`. Kalau tidak ada, taruh teks caption di dalam tiap slide.
-- Di Linux tanpa sesi desktop, Chrome mungkin butuh `--no-sandbox`. Alat ini tidak menambahkannya karena melemahkan sandbox.
+- Sandbox tetap aktif secara default. Set `CHROME_NO_SANDBOX=1` hanya di CI atau container, tempat sandbox desktop tidak tersedia.
 
 ## Cara kerjanya
 
-![Arsitektur](docs/diagrams/architecture.png)
+![Arsitektur](docs/diagrams/architecture.id.png)
 
-![Alur](docs/diagrams/flow.png)
+![Alur](docs/diagrams/flow.id.png)
 
 Panduan lengkap, termasuk troubleshooting dan cara kerja di baliknya: [docs/id/panduan.md](docs/id/panduan.md).
 

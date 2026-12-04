@@ -2,7 +2,7 @@
 
 Alat baris perintah untuk mengubah HTML menjadi gambar, dan folder gambar menjadi video. Dibuat supaya agen AI bisa menghasilkan file aset sungguhan tanpa Canva, Figma, atau API berbayar.
 
-![Contoh hasil render](preview.png)
+![Contoh hasil render](../preview.id.png)
 
 ## Untuk apa
 
@@ -25,20 +25,20 @@ Tidak ada paket npm yang perlu dipasang.
 
 ## Arsitektur
 
-![Arsitektur asset-render](../diagrams/architecture.png)
+![Arsitektur asset-render](../diagrams/architecture.id.png)
 
 Dua perintah, dua mesin lokal, tanpa dependency npm. Tidak ada state tersembunyi: input berupa file, output berupa file.
 
 ## Alur kerja
 
-![Alur asset-render](../diagrams/flow.png)
+![Alur asset-render](../diagrams/flow.id.png)
 
 Setiap langkah punya pemeriksaan. Kalau Chrome atau ffmpeg gagal, perintah berhenti dan tidak melaporkan file yang tidak ada.
 
 ## Render gambar
 
 ```bash
-node bin/render-asset.mjs examples/poster.html out/poster.png \
+node bin/render-asset.mjs examples/poster.id.html out/poster.png \
   --width 1080 --height 1080
 ```
 
@@ -72,7 +72,7 @@ Kalau baris itu tidak muncul, file tidak dibuat.
 ## Render video
 
 ```bash
-bash bin/render-video.sh --images out/slides --out out/reel.mp4 \
+node bin/render-video.mjs --images out/slides --out out/reel.mp4 \
   --seconds 2.5 --size 1080x1920
 ```
 
@@ -118,7 +118,7 @@ rendered /path/out/reel.mp4 (1080x1920, 7.500000s)
 - `render-video` tidak bisa merekam, mengedit footage nyata secara kreatif, atau membuat video AI.
 - Video berasal dari gambar diam, audio, dan subtitle.
 - Subtitle butuh ffmpeg dengan `libass`. Kalau tidak ada, perintah berhenti dengan pesan jelas. Alternatifnya, taruh teks caption di dalam HTML tiap slide.
-- Di Linux tanpa sesi desktop, Chrome mungkin butuh `--no-sandbox`. Alat ini tidak menambahkannya secara default karena melemahkan keamanan.
+- Di Linux tanpa sesi desktop, Chrome mungkin butuh `--no-sandbox`. Alat ini tidak menambahkannya secara default; set `CHROME_NO_SANDBOX=1` hanya di CI atau container.
 
 ## Kalau ada masalah
 
@@ -135,7 +135,7 @@ rendered /path/out/reel.mp4 (1080x1920, 7.500000s)
 
 **Gambar.** Chrome dijalankan dalam mode headless, membuka file HTML, lalu mengambil screenshot pada ukuran yang ditentukan. Skrip memeriksa header PNG untuk memastikan ukuran hasilnya benar.
 
-**Video.** Gambar diurutkan berdasarkan nama, ditulis ke daftar concat ffmpeg dengan durasi tiap gambar, lalu digabung menjadi H.264. Setelah selesai, `ffprobe` dipakai untuk memeriksa durasi. Kalau selisihnya lebih dari 10 persen, perintah dianggap gagal.
+**Video.** Gambar dimuat sebagai input berulang dengan durasi tetap, digabung lewat filter concat ffmpeg, lalu di-encode H.264. Setelah selesai, `ffprobe` memeriksa durasi. Kalau selisihnya lebih dari 5 persen atau 2 frame (mana yang lebih besar), perintah dianggap gagal dan file hasilnya dihapus.
 
 ## Untuk model atau alat lain
 

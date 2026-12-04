@@ -23,7 +23,7 @@ node <PATH_TO_ASSET_RENDER>/bin/render-asset.mjs <input.html> <output.png> --wid
 Assemble a folder of still images into an MP4:
 
 ```bash
-bash <PATH_TO_ASSET_RENDER>/bin/render-video.sh --images <dir> --out <file.mp4> --seconds <N> --size <WxH>
+node <PATH_TO_ASSET_RENDER>/bin/render-video.mjs --images <dir> --out <file.mp4> --seconds <N> --size <WxH>
 ```
 
 ## Rules

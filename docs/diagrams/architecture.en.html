@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Arsitektur asset-render</title>
+  <title>asset-render architecture</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { width: 1600px; height: 900px; }
@@ -15,7 +15,7 @@
     .page { height: 100%; display: flex; flex-direction: column; }
     .kicker {
       font-size: 19px; letter-spacing: 0.18em; text-transform: uppercase;
-      color: #c9812f; font-weight: 700;
+      color: #9a5b00; font-weight: 700;
     }
     h1 { font-size: 54px; letter-spacing: -0.02em; margin-top: 8px; }
     .sub { font-size: 22px; color: #5b6b7c; margin-top: 12px; }
@@ -39,13 +39,13 @@
     }
     .tag {
       font-size: 14px; font-weight: 700; letter-spacing: 0.1em;
-      text-transform: uppercase; color: #c9812f; margin-bottom: 8px;
+      text-transform: uppercase; color: #9a5b00; margin-bottom: 8px;
     }
     .t { font-size: 24px; font-weight: 700; line-height: 1.2; }
     .d { font-size: 17px; color: #5b6b7c; margin-top: 8px; line-height: 1.35; }
     .arrow {
       display: flex; align-items: center; justify-content: center;
-      font-size: 40px; color: #c9812f;
+      font-size: 40px; color: #9a5b00;
     }
     footer {
       margin-top: auto; border-top: 1px solid #d9d5cc; padding-top: 22px;
@@ -58,65 +58,65 @@
   <div class="page">
     <header>
       <p class="kicker">asset-render</p>
-      <h1>Arsitektur</h1>
-      <p class="sub">Dua perintah, dua mesin lokal, tanpa dependency npm.</p>
+      <h1>Architecture</h1>
+      <p class="sub">Two commands, two local engines, no npm dependencies.</p>
     </header>
 
     <div class="grid">
-      <!-- Baris gambar -->
+      <!-- Image row -->
       <div class="card">
         <span class="tag">Input</span>
         <p class="t">HTML file</p>
-        <p class="d">Layout dan teks ditulis di sini</p>
+        <p class="d">Layout and text live here</p>
       </div>
       <div class="arrow">→</div>
       <div class="card">
         <span class="tag">CLI</span>
         <p class="t">render-asset.mjs</p>
-        <p class="d">Node 18+, tanpa paket tambahan</p>
+        <p class="d">Node 18+, no extra packages</p>
       </div>
       <div class="arrow">→</div>
       <div class="card">
-        <span class="tag">Mesin</span>
+        <span class="tag">Engine</span>
         <p class="t">Chrome headless</p>
-        <p class="d">Render DOM, ambil screenshot</p>
+        <p class="d">Render the DOM, take a screenshot</p>
       </div>
       <div class="arrow">→</div>
       <div class="card">
         <span class="tag">Output</span>
         <p class="t">PNG</p>
-        <p class="d">Ukuran diperiksa dari header file</p>
+        <p class="d">Size verified from the file header</p>
       </div>
 
-      <!-- Baris video -->
+      <!-- Video row -->
       <div class="card">
         <span class="tag">Input</span>
-        <p class="t">Gambar, audio, SRT</p>
-        <p class="d">Satu folder, urut nama file</p>
+        <p class="t">Images, audio, SRT</p>
+        <p class="d">One folder, sorted by filename</p>
       </div>
       <div class="arrow">→</div>
       <div class="card">
         <span class="tag">CLI</span>
-        <p class="t">render-video.sh</p>
-        <p class="d">Bash, tanpa paket tambahan</p>
+        <p class="t">render-video.mjs</p>
+        <p class="d">Bash, no extra packages</p>
       </div>
       <div class="arrow">→</div>
       <div class="card">
-        <span class="tag">Mesin</span>
+        <span class="tag">Engine</span>
         <p class="t">ffmpeg + ffprobe</p>
-        <p class="d">Scale, pad, encode, verifikasi</p>
+        <p class="d">Scale, pad, encode, verify</p>
       </div>
       <div class="arrow">→</div>
       <div class="card">
         <span class="tag">Output</span>
         <p class="t">MP4 H.264</p>
-        <p class="d">Durasi diperiksa sebelum dilaporkan</p>
+        <p class="d">Duration checked before reporting</p>
       </div>
     </div>
 
     <footer>
-      <strong>Tidak ada state tersembunyi.</strong> Semua input berupa file biasa, semua output berupa file biasa.
-      Kalau satu langkah gagal, perintah berhenti dan tidak melaporkan file yang tidak ada.
+      <strong>No hidden state.</strong> Every input is a file, every output is a file.
+      If a step fails, the command stops and does not report a file that was never written.
     </footer>
   </div>
 </body>

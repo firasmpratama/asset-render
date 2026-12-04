@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Alur asset-render</title>
+  <title>asset-render workflow</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { width: 1600px; height: 1000px; }
@@ -15,7 +15,7 @@
     .page { height: 100%; display: flex; flex-direction: column; }
     .kicker {
       font-size: 19px; letter-spacing: 0.18em; text-transform: uppercase;
-      color: #c9812f; font-weight: 700;
+      color: #9a5b00; font-weight: 700;
     }
     h1 { font-size: 52px; letter-spacing: -0.02em; margin-top: 8px; }
     .sub { font-size: 21px; color: #5b6b7c; margin-top: 10px; }
@@ -43,14 +43,14 @@
     }
     .step .n {
       font-size: 13px; font-weight: 700; letter-spacing: 0.12em;
-      text-transform: uppercase; color: #c9812f;
+      text-transform: uppercase; color: #9a5b00;
     }
     .step .t { font-size: 20px; font-weight: 700; margin-top: 8px; line-height: 1.2; }
     .step .d { font-size: 15px; color: #5b6b7c; margin-top: 8px; line-height: 1.35; }
-    .step.check { border-color: #c9812f; background: #fdf7ee; }
+    .step.check { border-color: #9a5b00; background: #fdf7ee; }
     .arrow {
       flex: 0 0 40px; display: flex; align-items: center; justify-content: center;
-      font-size: 28px; color: #c9812f;
+      font-size: 28px; color: #9a5b00;
     }
 
     footer {
@@ -64,45 +64,45 @@
   <div class="page">
     <header>
       <p class="kicker">asset-render</p>
-      <h1>Alur kerja</h1>
-      <p class="sub">Setiap langkah punya pemeriksaan. Gagal di tengah berarti berhenti, bukan file setengah jadi.</p>
+      <h1>Workflow</h1>
+      <p class="sub">Every step has a check. Failing halfway means stopping, not a half-written file.</p>
     </header>
 
     <section class="lane">
       <div class="lane-head">
         <span class="badge">1</span>
-        <h2>Gambar</h2>
-        <span class="note">HTML menjadi PNG</span>
+        <h2>Images</h2>
+        <span class="note">HTML to PNG</span>
       </div>
       <div class="steps">
         <div class="step">
-          <span class="n">Langkah 1</span>
-          <p class="t">Tulis HTML</p>
-          <p class="d">Ukuran CSS sama dengan ukuran output</p>
+          <span class="n">Step 1</span>
+          <p class="t">Write HTML</p>
+          <p class="d">CSS size matches the output size</p>
         </div>
         <div class="arrow">→</div>
         <div class="step">
-          <span class="n">Langkah 2</span>
+          <span class="n">Step 2</span>
           <p class="t">render-asset</p>
-          <p class="d">Kirim width, height, scale</p>
+          <p class="d">Pass width, height, scale</p>
         </div>
         <div class="arrow">→</div>
         <div class="step">
-          <span class="n">Langkah 3</span>
+          <span class="n">Step 3</span>
           <p class="t">Chrome screenshot</p>
-          <p class="d">Mode headless, tanpa jendela</p>
+          <p class="d">Headless, no window</p>
         </div>
         <div class="arrow">→</div>
         <div class="step check">
-          <span class="n">Pemeriksaan</span>
-          <p class="t">Baca header PNG</p>
-          <p class="d">Pastikan file ada dan ukurannya benar</p>
+          <span class="n">Check</span>
+          <p class="t">Read the PNG header</p>
+          <p class="d">Confirm the file exists and the size is right</p>
         </div>
         <div class="arrow">→</div>
         <div class="step">
-          <span class="n">Hasil</span>
+          <span class="n">Result</span>
           <p class="t">PNG</p>
-          <p class="d">Path dicetak ke terminal</p>
+          <p class="d">Path printed to the terminal</p>
         </div>
       </div>
     </section>
@@ -111,50 +111,50 @@
       <div class="lane-head">
         <span class="badge">2</span>
         <h2>Video</h2>
-        <span class="note">Folder gambar menjadi MP4</span>
+        <span class="note">Image folder to MP4</span>
       </div>
       <div class="steps">
         <div class="step">
-          <span class="n">Langkah 1</span>
-          <p class="t">Siapkan slide</p>
+          <span class="n">Step 1</span>
+          <p class="t">Prepare slides</p>
           <p class="d">01.png, 02.png, 03.png</p>
         </div>
         <div class="arrow">→</div>
         <div class="step">
-          <span class="n">Langkah 2</span>
-          <p class="t">Susun daftar</p>
-          <p class="d">Urut nama, durasi per gambar</p>
+          <span class="n">Step 2</span>
+          <p class="t">Build the list</p>
+          <p class="d">Sorted by name, duration per image</p>
         </div>
         <div class="arrow">→</div>
         <div class="step">
-          <span class="n">Langkah 3</span>
-          <p class="t">ffmpeg gabung</p>
+          <span class="n">Step 3</span>
+          <p class="t">ffmpeg assembles</p>
           <p class="d">Scale, pad, fps, H.264</p>
         </div>
         <div class="arrow">→</div>
         <div class="step">
-          <span class="n">Langkah 4</span>
-          <p class="t">Audio dan teks</p>
-          <p class="d">Opsional, dipotong ke yang terpendek</p>
+          <span class="n">Step 4</span>
+          <p class="t">Audio and text</p>
+          <p class="d">Optional, cut to the shorter input</p>
         </div>
         <div class="arrow">→</div>
         <div class="step check">
-          <span class="n">Pemeriksaan</span>
-          <p class="t">ffprobe durasi</p>
-          <p class="d">Harus sesuai jumlah slide</p>
+          <span class="n">Check</span>
+          <p class="t">ffprobe duration</p>
+          <p class="d">Must match the slide count</p>
         </div>
         <div class="arrow">→</div>
         <div class="step">
-          <span class="n">Hasil</span>
+          <span class="n">Result</span>
           <p class="t">MP4</p>
-          <p class="d">Siap diunggah ke sosial media</p>
+          <p class="d">Ready to upload</p>
         </div>
       </div>
     </section>
 
     <footer>
-      <strong>Kenapa diperiksa.</strong> Chrome dan ffmpeg bisa gagal tanpa error yang jelas.
-      Tanpa pemeriksaan, file rusak tetap dilaporkan sebagai selesai.
+      <strong>Why the checks matter.</strong> Chrome and ffmpeg can fail without a clear error.
+      Without a check, a broken file is still reported as done.
     </footer>
   </div>
 </body>

@@ -6,7 +6,7 @@ This repository provides two commands that produce real asset files. Any agent o
 
 ```bash
 node bin/render-asset.mjs <input.html> <output.png> [--width N] [--height N] [--scale N]
-bash bin/render-video.sh --images <dir> --out <file.mp4> [--seconds N] [--size WxH] [--audio file] [--srt file]
+node bin/render-video.mjs --images <dir> --out <file.mp4> [--seconds N] [--size WxH] [--audio file] [--srt file]
 ```
 
 Resolve paths relative to your working directory. The commands accept absolute paths.

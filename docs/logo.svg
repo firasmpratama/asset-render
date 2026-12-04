@@ -2,10 +2,11 @@
   <style>
     .ink-stroke { stroke: #1F2933; fill: none; }
     .ink-fill { fill: #1F2933; }
-    .accent { fill: #007F8B; }
+    .accent { fill: #9A5B00; }
     @media (prefers-color-scheme: dark) {
       .ink-stroke { stroke: #E6EDF3; }
       .ink-fill { fill: #E6EDF3; }
+      .accent { fill: #E0A33E; }
     }
   </style>
 

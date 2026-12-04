@@ -3,8 +3,8 @@
 // No npm dependencies. Works with any agent or model that can run a shell command.
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { dirname, extname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const HELP = `render-asset — HTML to PNG
@@ -135,6 +135,9 @@ function main() {
   if (!existsSync(inputPath)) fail(`input not found: ${inputPath}`);
 
   const outputPath = resolve(output);
+  if (extname(outputPath).toLowerCase() !== ".png") {
+    fail(`output must end in .png: ${outputPath}`);
+  }
   mkdirSync(dirname(outputPath), { recursive: true });
 
   const chrome = findChrome(options.chrome);
@@ -170,7 +173,10 @@ function main() {
 
   if (!existsSync(outputPath)) fail(`Chrome did not write ${outputPath}`);
   const size = pngSize(outputPath);
-  if (!size) fail(`${outputPath} is not a valid PNG`);
+  if (!size) {
+    rmSync(outputPath, { force: true });
+    fail(`${outputPath} is not a valid PNG. The file was removed.`);
+  }
 
   console.log(`rendered ${outputPath} (${size.width}x${size.height})`);
 }
