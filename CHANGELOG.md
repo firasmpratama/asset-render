@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2 — 2026-12-06
+
+### Changed
+
+- Separate limits: images 8 MB, video 50 MB, cover image 8 MB.
+
 ## 0.2.1 — 2026-12-06
 
 ### Fixed

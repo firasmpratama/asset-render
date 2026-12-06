@@ -122,7 +122,9 @@ rendered /path/out/reel.mp4 (1080x1920, 7.500000s)
 
 ## Batasan
 
-- Setiap file input dan output maksimal **8 MB**. Output di atas batas ditolak dan dihapus.
+- Gambar: setiap file input dan output maksimal **8 MB**.
+- Video: setiap input dan output video maksimal **50 MB**. Cover tetap **8 MB**.
+- File di atas batas ditolak dengan pesan jelas dan dihapus.
 - `render-asset` tidak mendesain apa pun. HTML harus sudah ada.
 - Generator gambar tidak dipakai untuk teks, karena teksnya sering salah eja.
 - `render-video` tidak bisa merekam, mengedit footage nyata secara kreatif, atau membuat video AI.

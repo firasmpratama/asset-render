@@ -115,7 +115,9 @@ Perintah memeriksa durasi akhir terhadap jumlah slide. Kalau tidak cocok, perint
 
 ## Batasan
 
-- Setiap file input dan output maksimal **8 MB**. Output di atas batas ditolak dan dihapus.
+- Gambar: setiap file input dan output maksimal **8 MB**.
+- Video: setiap input dan output video maksimal **50 MB**. Cover tetap **8 MB**.
+- File di atas batas ditolak dengan pesan jelas dan dihapus.
 - `render-asset` tidak mendesain apa pun. HTML harus sudah ada.
 - Teks tidak pernah dibuat oleh model gambar, karena model gambar sering salah eja.
 - Akses jaringan diblokir secara default. Pakai `--allow-network` kalau HTML butuh font atau gambar dari internet.

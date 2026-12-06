@@ -8,7 +8,7 @@ Close the risks and gaps listed in the review: process hangs, profile isolation,
 limits, network access, output formats, fit mode, template data, batch rendering, cover
 frame, PDF, packaging, release, CI badge, and contribution docs.
 
-Hard limit from Firas: every input file is capped at **8 MB**.
+Hard limit from Firas: images are capped at **8 MB**, video at **50 MB**.
 
 ## Di luar cakupan
 
@@ -20,7 +20,7 @@ Hard limit from Firas: every input file is capped at **8 MB**.
 
 | # | Keputusan | Pilihan | Keputusan | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Input size cap | 8 MB | 8 MB per file | decided |
+| 1 | Size cap | 8 MB / 50 MB | images 8 MB, video 50 MB, cover 8 MB | decided |
 | 2 | Network default | allow or deny | deny, opt in with `--allow-network` | decided |
 | 3 | Owner | lead or agent | lead | decided |
 | 4 | WebP support | require encoder or fail clearly | fail clearly when the encoder is missing | decided |
