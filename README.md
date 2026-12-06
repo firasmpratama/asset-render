@@ -25,11 +25,25 @@ Video works the same way: the agent writes the slides, ffmpeg assembles them det
 
 ## Install
 
-There is no install step. Run it directly from GitHub:
+Install from npm:
+
+```bash
+npm install -g asset-render
+asset-render --help
+asset-render-video --help
+```
+
+Or run it without installing:
+
+```bash
+npx asset-render --help
+npx -p asset-render asset-render-video --help
+```
+
+You can also run the latest commit directly from GitHub:
 
 ```bash
 npx github:firasmpratama/asset-render --help
-npx -p github:firasmpratama/asset-render asset-render-video --help
 ```
 
 Or clone the repo:

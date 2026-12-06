@@ -3,7 +3,7 @@
 // Exit code 0 means every case behaved as expected.
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, writeFileSync, copyFileSync, readFileSync, chmodSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync, copyFileSync, readFileSync, chmodSync, readdirSync, truncateSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -379,7 +379,55 @@ const bigOutputRun = run(process.execPath, [
 check("output above 8 MB is rejected", bigOutputRun.code !== 0, "expected failure");
 check("rejected output leaves no file", !existsSync(bigOutput), "partial file left behind");
 
-// 21. WebP, only when ffmpeg can encode it
+// 21. Video input above 50 MB is rejected
+const bigVideoDir = join(workDir, "big-video");
+mkdirSync(bigVideoDir, { recursive: true });
+const bigVideoPng = join(bigVideoDir, "01.png");
+writeFileSync(bigVideoPng, "");
+truncateSync(bigVideoPng, 51 * 1024 * 1024);
+
+const bigVideoInput = run(process.execPath, [
+  renderVideo, "--images", bigVideoDir, "--out", join(workDir, "big-input.mp4"),
+]);
+check("video input above 50 MB is rejected", bigVideoInput.code !== 0, "expected failure");
+
+// 22. Video output above 50 MB is rejected
+if (process.platform !== "win32") {
+  const realFfmpeg = String(
+    execFileSync("which", ["ffmpeg"], { encoding: "utf8" }),
+  ).trim();
+  const fakeBin = join(workDir, "fakebin");
+  mkdirSync(fakeBin, { recursive: true });
+  const fakeFfmpeg = join(fakeBin, "ffmpeg");
+  writeFileSync(
+    fakeFfmpeg,
+    `#!/bin/bash
+"${realFfmpeg}" "$@"
+status=$?
+last="\${@: -1}"
+if [ $status -eq 0 ] && [ -f "$last" ] && [[ "$last" == *.mp4 ]]; then
+  dd if=/dev/zero of="$last" bs=1048576 count=0 seek=51 2>/dev/null
+fi
+exit $status
+`,
+  );
+  chmodSync(fakeFfmpeg, 0o755);
+
+  const bigOutputPath = join(workDir, "big-output.mp4");
+  const bigVideoOutput = run(
+    process.execPath,
+    [
+      renderVideo, "--images", oneSlideDir, "--out", bigOutputPath,
+      "--seconds", "1", "--size", "320x180",
+    ],
+    { env: { ...process.env, PATH: `${fakeBin}:${process.env.PATH}` } },
+  );
+
+  check("video output above 50 MB is rejected", bigVideoOutput.code !== 0, "expected failure");
+  check("rejected video output leaves no file", !existsSync(bigOutputPath), "file left behind");
+}
+
+// 23. WebP, only when ffmpeg can encode it
 const encoders = run("ffmpeg", ["-hide_banner", "-encoders"]);
 if (/\slibwebp\s/.test(encoders.output)) {
   const webpFile = join(workDir, "poster.webp");
