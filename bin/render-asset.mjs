@@ -20,7 +20,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const MAX_INPUT_BYTES = 8 * 1024 * 1024;
+const MAX_BYTES = 8 * 1024 * 1024;
 const DEFAULT_TIMEOUT_MS = 120_000;
 
 const HELP = `render-asset — HTML to image or PDF
@@ -48,7 +48,7 @@ Options:
   -h, --help          Show this help.
 
 Limits:
-  Every input file must be at most 8 MB.
+  Every input and output file must be at most 8 MB.
 
 Env:
   CHROME_BIN          Chrome binary path.
@@ -224,7 +224,7 @@ function parseArgs(argv) {
 
 function checkInputSize(file) {
   const stats = statSync(file);
-  if (stats.size > MAX_INPUT_BYTES) {
+  if (stats.size > MAX_BYTES) {
     const megabytes = (stats.size / 1024 / 1024).toFixed(1);
     fail(`input is ${megabytes} MB, above the 8 MB limit: ${file}`);
   }
@@ -400,6 +400,15 @@ function renderOne(options, chrome, data) {
     const details = validateOutput(stagedPath, options.format);
     if (!details) {
       fail(`${outputPath} is not a valid ${options.format.toUpperCase()}. Nothing was written.`);
+    }
+
+    const outputSize = statSync(stagedPath).size;
+    if (outputSize > MAX_BYTES) {
+      const megabytes = (outputSize / 1024 / 1024).toFixed(1);
+      fail(
+        `output is ${megabytes} MB, above the 8 MB limit. ` +
+          "Reduce --width, --height, or --scale, or use JPEG. Nothing was written.",
+      );
     }
 
     renameSync(stagedPath, outputPath);

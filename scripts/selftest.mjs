@@ -361,7 +361,25 @@ check("--format without --batch is rejected", formatFlag.code !== 0, "expected f
 const stray = readdirSync(workDir).filter((name) => name.startsWith(".render-asset-"));
 check("no staging files left behind", stray.length === 0, stray.join(", "));
 
-// 20. WebP, only when ffmpeg can encode it
+// 20. Output above 8 MB is rejected and removed
+const noiseHtml = join(workDir, "noise.html");
+writeFileSync(
+  noiseHtml,
+  `<html><head><style>html,body{margin:0;width:2500px;height:2500px;overflow:hidden}canvas{display:block}</style></head><body><canvas id="c" width="2500" height="2500"></canvas><script>
+  const ctx=document.getElementById('c').getContext('2d');
+  const img=ctx.createImageData(2500,2500);
+  for(let i=0;i<img.data.length;i+=4){const v=Math.random()*255;img.data[i]=v;img.data[i+1]=v;img.data[i+2]=v;img.data[i+3]=255;}
+  ctx.putImageData(img,0,0);
+  </script></body></html>`,
+);
+const bigOutput = join(workDir, "too-big.png");
+const bigOutputRun = run(process.execPath, [
+  renderAsset, noiseHtml, bigOutput, "--width", "2500", "--height", "2500", "--timeout", "60000",
+]);
+check("output above 8 MB is rejected", bigOutputRun.code !== 0, "expected failure");
+check("rejected output leaves no file", !existsSync(bigOutput), "partial file left behind");
+
+// 21. WebP, only when ffmpeg can encode it
 const encoders = run("ffmpeg", ["-hide_banner", "-encoders"]);
 if (/\slibwebp\s/.test(encoders.output)) {
   const webpFile = join(workDir, "poster.webp");

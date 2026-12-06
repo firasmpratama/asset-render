@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 — 2026-12-06
+
+### Fixed
+
+- The 8 MB limit now applies to output as well as input. A larger output is rejected with a clear message and removed before it reaches the destination.
+
 ## 0.2.0 — 2026-12-06
 
 ### Added

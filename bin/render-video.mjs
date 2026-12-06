@@ -21,7 +21,7 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const MAX_INPUT_BYTES = 8 * 1024 * 1024;
+const MAX_BYTES = 8 * 1024 * 1024;
 const DEFAULT_TIMEOUT_MS = 600_000;
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -42,7 +42,7 @@ Options:
   -h, --help        Show this help.
 
 Limits:
-  Every input file must be at most 8 MB.
+  Every input and output file must be at most 8 MB.
 
 Example:
   render-video --images slides/ --out out/reel.mp4 --seconds 2.5 --fit cover
@@ -144,7 +144,7 @@ function parseArgs(argv) {
 
 function checkSize(file) {
   const stats = statSync(file);
-  if (stats.size > MAX_INPUT_BYTES) {
+  if (stats.size > MAX_BYTES) {
     const megabytes = (stats.size / 1024 / 1024).toFixed(1);
     fail(`input is ${megabytes} MB, above the 8 MB limit: ${file}`);
   }
@@ -386,6 +386,16 @@ function extractCover(videoPath, coverPath, timeout) {
     }
 
     if (!existsSync(staged)) fail(`ffmpeg did not write the cover frame: ${coverPath}`);
+
+    const coverSize = statSync(staged).size;
+    if (coverSize > MAX_BYTES) {
+      const megabytes = (coverSize / 1024 / 1024).toFixed(1);
+      fail(
+        `cover is ${megabytes} MB, above the 8 MB limit. ` +
+          "Use a smaller --size or a lower quality. Nothing was written.",
+      );
+    }
+
     renameSync(staged, coverPath);
     console.log(`cover  ${coverPath}`);
   } finally {
@@ -472,6 +482,15 @@ function main() {
       fail(
         `video is ${actual.toFixed(3)}s, expected about ${expected.toFixed(3)}s. ` +
           "Check the image list and ffmpeg output.",
+      );
+    }
+
+    const outputSize = statSync(stagedOut).size;
+    if (outputSize > MAX_BYTES) {
+      const megabytes = (outputSize / 1024 / 1024).toFixed(1);
+      fail(
+        `output is ${megabytes} MB, above the 8 MB limit. ` +
+          "Shorten the video or lower --size. Nothing was written.",
       );
     }
 
