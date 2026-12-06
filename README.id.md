@@ -25,11 +25,25 @@ Video memakai logika yang sama: agen menulis slide, ffmpeg merangkainya secara d
 
 ## Cara pasang
 
-Jalankan langsung dari GitHub:
+Pasang dari npm:
+
+```bash
+npm install -g asset-render
+asset-render --help
+asset-render-video --help
+```
+
+Atau jalankan tanpa memasang:
+
+```bash
+npx asset-render --help
+npx -p asset-render asset-render-video --help
+```
+
+Bisa juga menjalankan commit terbaru langsung dari GitHub:
 
 ```bash
 npx github:firasmpratama/asset-render --help
-npx -p github:firasmpratama/asset-render asset-render-video --help
 ```
 
 Atau clone repo:

@@ -22,6 +22,7 @@ First public release.
 
 ### Distribution
 
+- Published to npm as `asset-render`.
 - Run from GitHub without cloning: `npx github:firasmpratama/asset-render`.
 - Demo, agent prompt, and documentation in English and Indonesian.
 - CI on Ubuntu and Windows.
