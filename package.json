@@ -1,0 +1,37 @@
+{
+  "name": "asset-render",
+  "version": "0.2.0",
+  "description": "Render HTML to PNG, JPEG, WebP, or PDF, and assemble still images into MP4. No npm dependencies.",
+  "type": "module",
+  "bin": {
+    "asset-render": "bin/render-asset.mjs",
+    "asset-render-video": "bin/render-video.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "README.id.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "html-to-image",
+    "screenshot",
+    "headless-chrome",
+    "ffmpeg",
+    "video",
+    "cli"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/firasmpratama/asset-render.git"
+  },
+  "scripts": {
+    "test": "node scripts/selftest.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
+    "demo": "node examples/demo/demo.mjs"
+  }
+}

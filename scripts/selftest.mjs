@@ -3,7 +3,7 @@
 // Exit code 0 means every case behaved as expected.
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, writeFileSync, copyFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync, copyFileSync, readFileSync, chmodSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -131,16 +131,16 @@ const missingImages = run(process.execPath, [
 check("missing --images fails", missingImages.code !== 0, "expected a non-zero exit code");
 
 // 7. render-asset rejects a non-png output and leaves no file
-const jpgOut = join(workDir, "wrong.jpg");
+const badOut = join(workDir, "wrong.gif");
 const jpg = run(process.execPath, [
   join(repoRoot, "bin", "render-asset.mjs"),
   join(repoRoot, "examples", "poster.en.html"),
-  jpgOut,
+  badOut,
   "--width", "320",
   "--height", "180",
 ]);
-check("non-png output fails", jpg.code !== 0, "expected a non-zero exit code");
-check("non-png output leaves no file", !existsSync(jpgOut), "partial file left behind");
+check("unsupported output fails", jpg.code !== 0, "expected a non-zero exit code");
+check("unsupported output leaves no file", !existsSync(badOut), "partial file left behind");
 
 // 8. Paths with spaces work
 const spaceDir = join(workDir, "folder with space");
@@ -242,6 +242,136 @@ const trap = run(process.execPath, [
   "--size", "320x180",
 ]);
 check("directory named like an image is ignored", trap.code === 0, trap.error);
+
+// 13. JPEG and PDF output
+const poster = join(repoRoot, "examples", "poster.en.html");
+const renderAsset = join(repoRoot, "bin", "render-asset.mjs");
+const renderVideo = join(repoRoot, "bin", "render-video.mjs");
+
+const jpgFile = join(workDir, "poster.jpg");
+const jpgRender = run(process.execPath, [
+  renderAsset, poster, jpgFile, "--width", "320", "--height", "180",
+]);
+check("jpeg output exits 0", jpgRender.code === 0, jpgRender.error);
+if (existsSync(jpgFile)) {
+  const head = readFileSync(jpgFile).subarray(0, 2);
+  check("jpeg header is valid", head[0] === 0xff && head[1] === 0xd8, "not a JPEG");
+}
+
+const pdfFile = join(workDir, "poster.pdf");
+const pdfRender = run(process.execPath, [
+  renderAsset, poster, pdfFile, "--width", "320", "--height", "180",
+]);
+check("pdf output exits 0", pdfRender.code === 0, pdfRender.error);
+if (existsSync(pdfFile)) {
+  const head = readFileSync(pdfFile).subarray(0, 4).toString("ascii");
+  check("pdf header is valid", head === "%PDF", "not a PDF");
+}
+
+// 14. Template data replaces placeholders
+const tplFile = join(workDir, "template.html");
+writeFileSync(
+  tplFile,
+  '<html><body style="margin:0;width:320px;height:180px">{{title}}</body></html>',
+);
+const dataFile = join(workDir, "data.json");
+writeFileSync(dataFile, JSON.stringify({ title: "Hello" }));
+const dataOut = join(workDir, "data.png");
+const dataRun = run(process.execPath, [
+  renderAsset, tplFile, dataOut, "--width", "320", "--height", "180", "--data", dataFile,
+]);
+check("template data exits 0", dataRun.code === 0, dataRun.error);
+
+// 15. Batch rendering
+const batchOut = join(workDir, "batch");
+const batch = run(process.execPath, [
+  renderAsset, "--batch", join(repoRoot, "examples", "demo"),
+  "--out-dir", batchOut, "--format", "jpg",
+]);
+check("batch exits 0", batch.code === 0, batch.error);
+check(
+  "batch produced three files",
+  ["slide-01.jpg", "slide-02.jpg", "slide-03.jpg"].every((name) =>
+    existsSync(join(batchOut, name)),
+  ),
+  "missing batch output",
+);
+
+// 16. 8 MB input limit
+const bigHtml = join(workDir, "big.html");
+writeFileSync(bigHtml, `<html><body>${"x".repeat(9 * 1024 * 1024)}</body></html>`);
+const big = run(process.execPath, [
+  renderAsset, bigHtml, join(workDir, "big.png"),
+]);
+check("9 MB input is rejected", big.code !== 0, "expected a non-zero exit code");
+
+// 17. Chrome timeout
+if (process.platform !== "win32") {
+  const fakeChrome = join(workDir, "fake-chrome.sh");
+  writeFileSync(fakeChrome, "#!/bin/bash\nsleep 10\n");
+  chmodSync(fakeChrome, 0o755);
+  const timeout = run(process.execPath, [
+    renderAsset, poster, join(workDir, "timeout.png"),
+    "--chrome", fakeChrome, "--timeout", "500",
+  ]);
+  check("chrome timeout fails fast", timeout.code !== 0, "expected a non-zero exit code");
+}
+
+// 18. Cover fit and cover frame
+const fitOut = join(workDir, "fit.mp4");
+const coverFile = join(workDir, "cover.jpg");
+const fit = run(process.execPath, [
+  renderVideo, "--images", threeSlidesDir, "--out", fitOut,
+  "--seconds", "1", "--size", "320x180", "--fit", "cover", "--cover", coverFile,
+]);
+check("cover fit exits 0", fit.code === 0, fit.error);
+check("cover frame exists", existsSync(coverFile), "cover frame missing");
+
+// 19. Subtitle fallback works without libass
+const srtFile2 = join(workDir, "cues.srt");
+writeFileSync(
+  srtFile2,
+  "1\n00:00:00,000 --> 00:00:00,800\nHalo\n\n2\n00:00:00,800 --> 00:00:01,600\nDunia\n",
+);
+const subOut = join(workDir, "subtitled.mp4");
+const sub = run(process.execPath, [
+  renderVideo, "--images", oneSlideDir, "--out", subOut,
+  "--seconds", "2", "--size", "320x180", "--srt", srtFile2,
+]);
+check("subtitle fallback exits 0", sub.code === 0, sub.error);
+
+const subAudioOut = join(workDir, "subtitled-audio.mp4");
+const subAudio = run(process.execPath, [
+  renderVideo, "--images", threeSlidesDir, "--out", subAudioOut,
+  "--seconds", "1", "--size", "320x180", "--srt", srtFile2, "--audio", audioFile,
+]);
+check(
+  "subtitle with multiple images and audio exits 0",
+  subAudio.code === 0,
+  subAudio.error,
+);
+
+// 19b. --format is rejected outside batch mode
+const formatFlag = run(process.execPath, [
+  renderAsset, poster, join(workDir, "format-flag.png"), "--format", "jpg",
+]);
+check("--format without --batch is rejected", formatFlag.code !== 0, "expected failure");
+
+// 19c. No staging files left behind
+const stray = readdirSync(workDir).filter((name) => name.startsWith(".render-asset-"));
+check("no staging files left behind", stray.length === 0, stray.join(", "));
+
+// 20. WebP, only when ffmpeg can encode it
+const encoders = run("ffmpeg", ["-hide_banner", "-encoders"]);
+if (/\slibwebp\s/.test(encoders.output)) {
+  const webpFile = join(workDir, "poster.webp");
+  const webp = run(process.execPath, [
+    renderAsset, poster, webpFile, "--width", "320", "--height", "180",
+  ]);
+  check("webp output exits 0", webp.code === 0, webp.error);
+} else {
+  console.log("skip webp test: this ffmpeg build cannot encode WebP");
+}
 
 console.log("");
 

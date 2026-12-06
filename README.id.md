@@ -2,7 +2,9 @@
 
 [English](README.md) | Bahasa Indonesia
 
-Ubah HTML menjadi PNG berukuran tepat. Rangkai gambar diam menjadi MP4 H.264.
+[![demo](https://github.com/firasmpratama/asset-render/actions/workflows/demo.yml/badge.svg)](https://github.com/firasmpratama/asset-render/actions/workflows/demo.yml)
+
+Ubah HTML menjadi PNG, JPEG, WebP, atau PDF berukuran tepat. Rangkai gambar diam menjadi MP4 H.264.
 
 Dibuat untuk developer dan pembuat agent AI yang sudah punya layout HTML atau gambar slide, lalu butuh file jadi di disk. Chrome yang merender teksnya. ffmpeg yang mengubahnya jadi video. Tanpa dependency npm.
 
@@ -23,7 +25,14 @@ Video memakai logika yang sama: agen menulis slide, ffmpeg merangkainya secara d
 
 ## Cara pasang
 
-Tidak ada langkah instalasi. Clone repo lalu jalankan skripnya.
+Tidak ada langkah instalasi. Jalankan langsung dari GitHub:
+
+```bash
+npx github:firasmpratama/asset-render --help
+npx -p github:firasmpratama/asset-render asset-render-video --help
+```
+
+Atau clone repo:
 
 ```bash
 git clone https://github.com/firasmpratama/asset-render.git
@@ -33,7 +42,7 @@ node bin/render-asset.mjs examples/poster.id.html out/poster.png
 
 Kalau Chrome tidak ada di lokasi standar, set `CHROME_BIN` atau pakai `--chrome`.
 
-Di container atau CI runner tanpa sesi desktop, set `CHROME_NO_SANDBOX=1`. Baca catatan keamanannya di bagian Batasan sebelum memakainya di mesin bersama.
+Di container atau CI runner tanpa sesi desktop, set `CHROME_NO_SANDBOX=1`. Baca catatan keamanannya di bagian Batasan.
 
 ## Coba demo lengkap
 
@@ -41,7 +50,7 @@ Di container atau CI runner tanpa sesi desktop, set `CHROME_NO_SANDBOX=1`. Baca 
 node examples/demo/demo.mjs
 ```
 
-Perintah itu merender tiga slide vertikal lalu merangkainya menjadi `out/demo/reel.mp4`. Sekitar 10 detik.
+Perintah itu merender tiga slide vertikal lalu merangkainya menjadi `out/demo/reel.mp4`.
 
 ## Pakai dari agen
 
@@ -50,19 +59,29 @@ Salin prompt di [examples/agent-prompt.md](examples/agent-prompt.md) ke model ma
 ## render-asset
 
 ```
-node bin/render-asset.mjs <input.html> <output.png> [opsi]
+node bin/render-asset.mjs <input.html> <output> [opsi]
+node bin/render-asset.mjs --batch <folder> --out-dir <folder> [opsi]
 ```
+
+Format keluaran mengikuti ekstensi: `.png`, `.jpg`, `.webp`, atau `.pdf`. Mode batch memakai `--format`.
 
 | Opsi | Default | Arti |
 | --- | --- | --- |
 | `--width` | 1080 | Lebar viewport dalam piksel |
 | `--height` | 1080 | Tinggi viewport dalam piksel |
 | `--scale` | 1 | Kepadatan piksel. Pakai 2 untuk hasil retina |
-| `--transparent` | mati | Latar transparan |
+| `--transparent` | mati | Latar transparan. Hanya PNG |
 | `--background` | putih | Warna latar, format hex |
+| `--data` | tidak ada | File JSON. Mengganti placeholder `{{key}}` |
+| `--format` | png | Format keluaran untuk mode batch |
+| `--batch` | tidak ada | Render semua file `.html` dalam folder |
+| `--out-dir` | tidak ada | Folder keluaran untuk mode batch |
+| `--allow-network` | mati | Izinkan request eksternal. Default diblokir |
+| `--timeout` | 120000 | Batas waktu Chrome dalam milidetik |
 | `--chrome` | otomatis | Path Chrome |
+| `-h, --help` | | Tampilkan bantuan |
 
-Perintah mencetak ukuran piksel asli yang dibaca dari header PNG. Kalau tidak ada tulisan `rendered`, file tidak dibuat.
+Perintah mencetak ukuran piksel asli yang dibaca dari header file. Kalau tidak ada tulisan `rendered`, file tidak dibuat.
 
 ## render-video
 
@@ -73,12 +92,16 @@ node bin/render-video.mjs --images <folder> --out <file.mp4> [opsi]
 | Opsi | Default | Arti |
 | --- | --- | --- |
 | `--seconds` | 3 | Durasi tiap gambar |
-| `--size` | 1080x1920 | Ukuran keluaran |
+| `--size` | 1080x1920 | Ukuran keluaran. Harus angka genap |
 | `--fps` | 30 | Frame per detik |
+| `--fit` | contain | `contain` memberi bingkai, `cover` memotong agar penuh |
 | `--audio` | tidak ada | Trek audio. Video dipotong mengikuti yang lebih pendek |
-| `--srt` | tidak ada | Subtitle yang dibakar ke video. Butuh libass |
+| `--srt` | tidak ada | Subtitle. Memakai libass, atau overlay transparan kalau libass tidak ada |
+| `--cover` | tidak ada | Ambil cover frame sebagai `.jpg` atau `.png` |
+| `--timeout` | 600000 | Batas waktu ffmpeg dalam milidetik |
+| `-h, --help` | | Tampilkan bantuan |
 
-Perintah memeriksa durasi akhir terhadap jumlah slide. Kalau tidak cocok, perintahnya gagal, bukan melaporkan file rusak.
+Perintah memeriksa durasi akhir terhadap jumlah slide. Kalau tidak cocok, perintahnya gagal dan file rusaknya dihapus.
 
 ## Ukuran umum
 
@@ -92,11 +115,14 @@ Perintah memeriksa durasi akhir terhadap jumlah slide. Kalau tidak cocok, perint
 
 ## Batasan
 
+- Setiap file input maksimal **8 MB**.
 - `render-asset` tidak mendesain apa pun. HTML harus sudah ada.
 - Teks tidak pernah dibuat oleh model gambar, karena model gambar sering salah eja.
+- Akses jaringan diblokir secara default. Pakai `--allow-network` kalau HTML butuh font atau gambar dari internet.
+- WebP butuh ffmpeg dengan encoder `libwebp`. Kalau tidak ada, perintah gagal dengan pesan jelas.
+- Fallback subtitle merender satu PNG transparan per cue, jadi subtitle panjang lebih lambat daripada libass.
 - `render-video` tidak bisa merekam, mengedit footage nyata secara kreatif, atau membuat video AI.
-- Subtitle butuh ffmpeg dengan `libass`. Cek dengan `ffmpeg -hide_banner -filters | grep ' subtitles '`. Kalau tidak ada, taruh teks caption di dalam tiap slide.
-- Sandbox tetap aktif secara default. Set `CHROME_NO_SANDBOX=1` hanya di CI atau container, tempat sandbox desktop tidak tersedia.
+- Sandbox tetap aktif secara default. Set `CHROME_NO_SANDBOX=1` hanya di CI atau container.
 
 ## Cara kerjanya
 
@@ -104,7 +130,7 @@ Perintah memeriksa durasi akhir terhadap jumlah slide. Kalau tidak cocok, perint
 
 ![Alur](docs/diagrams/flow.id.png)
 
-Panduan lengkap, termasuk troubleshooting dan cara kerja di baliknya: [docs/id/panduan.md](docs/id/panduan.md).
+Panduan lengkap: [docs/id/panduan.md](docs/id/panduan.md).
 
 ## Lisensi
 

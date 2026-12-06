@@ -59,6 +59,12 @@ Kalau baris itu tidak muncul, file tidak dibuat.
 | `--scale` | 1 | Kepadatan piksel. Pakai 2 untuk hasil retina |
 | `--transparent` | mati | Latar transparan |
 | `--background` | putih | Warna latar, format hex |
+| `--data` | tidak ada | File JSON. Mengganti placeholder `{{key}}` |
+| `--format` | png | Format keluaran untuk mode batch |
+| `--batch` | tidak ada | Render semua file `.html` dalam folder |
+| `--out-dir` | tidak ada | Folder keluaran untuk mode batch |
+| `--allow-network` | mati | Izinkan request eksternal |
+| `--timeout` | 120000 | Batas waktu Chrome, milidetik |
 | `--chrome` | otomatis | Path Chrome kalau tidak terdeteksi |
 
 ### Alur kerja yang benar
@@ -89,8 +95,11 @@ rendered /path/out/reel.mp4 (1080x1920, 7.500000s)
 | `--seconds` | 3 | Durasi tiap gambar |
 | `--size` | 1080x1920 | Ukuran keluaran |
 | `--fps` | 30 | Frame per detik |
+| `--fit` | contain | `contain` memberi bingkai, `cover` memotong agar penuh |
 | `--audio` | tidak ada | Trek audio. Video dipotong mengikuti yang lebih pendek |
-| `--srt` | tidak ada | Subtitle yang dibakar ke video. Butuh ffmpeg dengan libass |
+| `--srt` | tidak ada | Subtitle. Libass, atau overlay transparan kalau libass tidak ada |
+| `--cover` | tidak ada | Ambil cover frame sebagai `.jpg` atau `.png` |
+| `--timeout` | 600000 | Batas waktu ffmpeg, milidetik |
 
 ### Alur kerja yang benar
 
@@ -113,11 +122,14 @@ rendered /path/out/reel.mp4 (1080x1920, 7.500000s)
 
 ## Batasan
 
+- Setiap file input maksimal **8 MB**.
 - `render-asset` tidak mendesain apa pun. HTML harus sudah ada.
 - Generator gambar tidak dipakai untuk teks, karena teksnya sering salah eja.
 - `render-video` tidak bisa merekam, mengedit footage nyata secara kreatif, atau membuat video AI.
 - Video berasal dari gambar diam, audio, dan subtitle.
-- Subtitle butuh ffmpeg dengan `libass`. Kalau tidak ada, perintah berhenti dengan pesan jelas. Alternatifnya, taruh teks caption di dalam HTML tiap slide.
+- Subtitle memakai `libass` kalau tersedia. Kalau tidak, setiap cue dirender sebagai PNG transparan lalu ditempel, jadi subtitle panjang lebih lambat.
+- Akses jaringan diblokir secara default. Pakai `--allow-network` kalau HTML butuh font atau gambar dari internet.
+- WebP butuh ffmpeg dengan encoder `libwebp`.
 - Di Linux tanpa sesi desktop, Chrome mungkin butuh `--no-sandbox`. Alat ini tidak menambahkannya secara default; set `CHROME_NO_SANDBOX=1` hanya di CI atau container.
 
 ## Kalau ada masalah

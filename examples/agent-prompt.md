@@ -1,6 +1,6 @@
 # Copy-paste prompt for any agent
 
-Give this block to any model that can write files and run shell commands. Replace the two placeholders. No tool-specific syntax is used.
+Give this block to any model that can write files and run shell commands. Replace the placeholder. No tool-specific syntax is used.
 
 ---
 
@@ -14,16 +14,21 @@ Produce: `<WHAT_YOU_NEED>`
 
 ## Commands
 
-Render an HTML file to a PNG at an exact size:
-
 ```bash
-node <PATH_TO_ASSET_RENDER>/bin/render-asset.mjs <input.html> <output.png> --width <W> --height <H>
-```
+# Image or PDF. Format follows the extension: .png .jpg .webp .pdf
+node <PATH_TO_ASSET_RENDER>/bin/render-asset.mjs <input.html> <output> \
+  --width <W> --height <H>
 
-Assemble a folder of still images into an MP4:
+# Fill {{key}} placeholders from a JSON object
+node <PATH_TO_ASSET_RENDER>/bin/render-asset.mjs <input.html> <output> --data data.json
 
-```bash
-node <PATH_TO_ASSET_RENDER>/bin/render-video.mjs --images <dir> --out <file.mp4> --seconds <N> --size <WxH>
+# Render every .html in a folder
+node <PATH_TO_ASSET_RENDER>/bin/render-asset.mjs --batch <dir> --out-dir <dir> --format png
+
+# Video from still images
+node <PATH_TO_ASSET_RENDER>/bin/render-video.mjs \
+  --images <dir> --out <file.mp4> --seconds <N> --size <WxH> \
+  --fit contain|cover --audio music.mp3 --srt captions.srt --cover cover.jpg
 ```
 
 ## Rules
@@ -36,6 +41,9 @@ node <PATH_TO_ASSET_RENDER>/bin/render-video.mjs --images <dir> --out <file.mp4>
 6. Check the printed line. Success looks like `rendered <path> (<size>)`.
 7. If the command failed, do not claim the file exists.
 8. Audio and subtitles are inputs. You cannot generate music, voice-over, or narration.
+9. Every input file must be at most 8 MB.
+10. Network is blocked by default. Pass `--allow-network` only for trusted HTML that needs remote assets.
+11. Use `--fit cover` for full-bleed social video. Use `contain` when nothing may be cropped.
 
 ## Report back
 
