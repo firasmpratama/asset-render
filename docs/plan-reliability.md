@@ -1,4 +1,4 @@
-# Plan — v0.2 reliability and gaps
+# Plan — reliability and gaps
 
 Status: **approved by Firas in chat**. Owner for every task: **lead**.
 

@@ -1,6 +1,6 @@
 {
   "name": "asset-render",
-  "version": "0.2.2",
+  "version": "0.1.0",
   "description": "Render HTML to PNG, JPEG, WebP, or PDF, and assemble still images into MP4. No npm dependencies.",
   "type": "module",
   "bin": {
